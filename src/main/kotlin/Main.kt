@@ -1,5 +1,3 @@
-import aws.sdk.kotlin.services.bedrockruntime.BedrockRuntimeClient
-import aws.sdk.kotlin.services.bedrockruntime.invokeModel
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
@@ -14,7 +12,9 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
-import kotlin.text.decodeToString
+import software.amazon.awssdk.core.SdkBytes
+import software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeClient
+import software.amazon.awssdk.services.bedrockruntime.model.InvokeModelRequest
 
 @Serializable
 data class Status(
@@ -64,15 +64,17 @@ fun main() {
             post("/invocations") {
                 val request = call.receive<InvokeMessageRequest>()
 
-                val output = BedrockRuntimeClient.fromEnvironment().use { client ->
+                val output = BedrockRuntimeClient.create().use { client ->
                     val novaInvokeBody = NovaInvokeBody(listOf(Message("user", listOf(MessageContent(request.prompt)))))
 
-                    val resp = client.invokeModel {
-                        modelId = "amazon.nova-lite-v1:0"
-                        body = json.encodeToString(novaInvokeBody).toByteArray()
-                        contentType = "application/json"
-                    }
-                    json.decodeFromString<NovaResponse>(resp.body.decodeToString())
+                    val invokeModelRequest = InvokeModelRequest.builder()
+                        .modelId("us.amazon.nova-lite-v1:0")
+                        .contentType("application/json")
+                        .body(SdkBytes.fromByteArray(json.encodeToString(novaInvokeBody).toByteArray()))
+                        .build()
+
+                    val resp = client.invokeModel(invokeModelRequest)
+                    json.decodeFromString<NovaResponse>(resp.body().asUtf8String())
                 }
 
                 call.respond(HttpStatusCode.OK, output.output.message.content.first().text)

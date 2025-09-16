@@ -18,8 +18,7 @@ dependencies {
     implementation("io.ktor:ktor-server-call-logging:3.3.0")
     implementation("io.ktor:ktor-server-content-negotiation:3.3.0")
     implementation("io.ktor:ktor-serialization-kotlinx-json:3.3.0")
-    implementation("aws.sdk.kotlin:bedrock:1.5.39")
-    implementation("aws.sdk.kotlin:bedrockruntime:1.5.39")
+    implementation("software.amazon.awssdk:bedrockruntime:2.33.9")
     runtimeOnly("org.slf4j:slf4j-simple:2.0.9")
 }
 
