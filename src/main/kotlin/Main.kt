@@ -68,7 +68,7 @@ fun main() {
                     val novaInvokeBody = NovaInvokeBody(listOf(Message("user", listOf(MessageContent(request.prompt)))))
 
                     val resp = client.invokeModel {
-                        modelId = "amazon.nova-lite-v1:0"
+                        modelId = "us.amazon.nova-lite-v1:0"
                         body = json.encodeToString(novaInvokeBody).toByteArray()
                         contentType = "application/json"
                     }
